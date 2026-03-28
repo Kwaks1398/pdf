@@ -1,0 +1,84 @@
+# index.html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>프롬 PDF 멘토 - 커스텀 에디터 v3</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <style>
+        :root { --primary: #007bff; --danger: #dc3545; --dark: #1e293b; --border: #475569; }
+        body { margin: 0; background: #f1f5f9; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+        
+        /* 툴바 스타일 고도화 */
+        #toolbar { 
+            position: sticky; top: 0; background: var(--dark); color: white; 
+            padding: 12px 20px; z-index: 1000; display: flex; gap: 20px; align-items: center;
+            flex-wrap: wrap; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+        }
+        .control-group { display: flex; flex-direction: column; gap: 6px; border-right: 1px solid var(--border); padding-right: 15px; }
+        .row { display: flex; align-items: center; gap: 12px; }
+        .slider-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbd5e1; }
+        
+        /* PDF 컨테이너 */
+        #pdf-container { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+        .page-wrapper { position: relative; margin-bottom: 50px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); background: white; border: 1px solid #ddd; }
+        .canvas-container { position: absolute !important; top: 0; left: 0; }
+        
+        /* 버튼 및 입력창 */
+        button { cursor: pointer; padding: 8px 14px; border-radius: 6px; border: none; background: #475569; color: white; font-weight: 600; transition: all 0.2s; }
+        button:hover { background: #64748b; }
+        button.active { background: var(--primary); transform: translateY(-1px); }
+        .btn-delete { background: var(--danger); }
+        .btn-delete:hover { background: #b91c1c; }
+        
+        label { font-size: 11px; font-weight: bold; color: #94a3b8; letter-spacing: 0.05em; }
+        input[type="color"] { width: 32px; height: 32px; border: 1px solid #fff; border-radius: 50%; cursor: pointer; overflow: hidden; padding: 0; }
+        input[type="range"] { width: 70px; cursor: pointer; }
+        select { padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border); background: #334155; color: white; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<div id="toolbar">
+    <div class="control-group">
+        <label>문서 관리</label>
+        <input type="file" id="file-input" accept="application/pdf">
+    </div>
+    
+    <div class="control-group">
+        <label>편집 모드</label>
+        <div class="row">
+            <button onclick="setMode('select')" id="btn-select" class="active">선택</button>
+            <button onclick="deleteSelected()" class="btn-delete">삭제</button>
+        </div>
+    </div>
+
+    <div class="control-group">
+        <label>형광펜 (자유/직선)</label>
+        <div class="row">
+            <button onclick="setMode('highlight')" id="btn-highlight">🖍️</button>
+            <button onclick="setMode('line')" id="btn-line">📏</button>
+            <input type="color" id="hl-color" value="#ffff00">
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <div class="slider-item">
+                    <span>굵기</span>
+                    <input type="range" id="hl-width" min="5" max="60" value="20">
+                </div>
+                <div class="slider-item">
+                    <span>투명도</span>
+                    <input type="range" id="hl-opacity" min="0.1" max="1" step="0.1" value="0.4">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-group" style="border-right: none;">
+        <label>메모 스타일</label>
+        <div class="row">
+            <button onclick="setMode('text')" id="btn-text">📝 메모</button>
+            <input type="color" id="text-color" value="#000000">
+            <select id="text-font">
+                <option value="Malgun Gothic">맑은 고딕</option>
+                <option value="Arial">Arial</option>
+                <option value="Times
