@@ -5,6 +5,9 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
 let pdfDoc = null;
 let currentMode = 'select';
 const fabricCanvases = [];
+let isDrawingLine = false;
+let lineObj = null;
+
 
 // 1. PDF 파일 로드 및 렌더링 엔진
 document.getElementById('file-input').addEventListener('change', async (e) => {
